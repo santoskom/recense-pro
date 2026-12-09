@@ -2,8 +2,10 @@ package cm.recensepro.service.impl;
 
 import cm.recensepro.dto.PersonRequestDto;
 import cm.recensepro.dto.PersonResponseDto;
+import cm.recensepro.dto.StatistiquesRegionDto;
 import cm.recensepro.entity.Localisation;
 import cm.recensepro.entity.Person;
+import cm.recensepro.entity.enums.Sexe;
 import cm.recensepro.exception.DuplicateResourceException;
 import cm.recensepro.exception.ResourceNotFoundException;
 import cm.recensepro.mapper.PersonMapper;
@@ -11,10 +13,14 @@ import cm.recensepro.repository.PersonRepository;
 import cm.recensepro.service.LocalisationService;
 import cm.recensepro.service.PersonService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -109,5 +115,41 @@ public class PersonServiceImpl implements PersonService {
     @Override
     public void delete(Long id) {
         personRepository.delete(findEntity(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PersonResponseDto> getPage(Pageable pageable) {
+        return personRepository.findAll(pageable).map(PersonMapper::toDto);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StatistiquesRegionDto getStatistiques(String region) {
+        List<PersonResponseDto> personnes = getByRegion(region);
+
+        Map<String, Long> parSexe = new LinkedHashMap<>();
+        for (Sexe s : Sexe.values()) {
+            parSexe.put(s.name(), personnes.stream().filter(p -> p.getSexe() == s).count());
+        }
+
+        Map<String, Long> parTranche = new LinkedHashMap<>();
+        for (String t : TRANCHES) {
+            parTranche.put(t, 0L);
+        }
+        personnes.forEach(p -> parTranche.merge(trancheAge(p.getAge()), 1L, Long::sum));
+
+        return new StatistiquesRegionDto(region, personnes.size(), parSexe, parTranche);
+    }
+
+    private static final List<String> TRANCHES = List.of("0-14", "15-24", "25-34", "35-49", "50-64", "65+");
+
+    static String trancheAge(int age) {
+        if (age < 15) return "0-14";
+        if (age < 25) return "15-24";
+        if (age < 35) return "25-34";
+        if (age < 50) return "35-49";
+        if (age < 65) return "50-64";
+        return "65+";
     }
 }

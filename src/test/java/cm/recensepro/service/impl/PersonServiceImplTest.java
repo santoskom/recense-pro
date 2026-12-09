@@ -15,6 +15,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import cm.recensepro.dto.StatistiquesRegionDto;
+import cm.recensepro.entity.enums.Sexe;
+import java.time.LocalDate;
 
 import java.util.List;
 import java.util.Optional;
@@ -166,5 +171,41 @@ class PersonServiceImplTest {
         assertThat(personService.getByLocalisation(1L)).hasSize(1);
         assertThat(personService.countByRegion("sud")).isEqualTo(1L);
         verify(localisationService).getById(1L); // contrôle d'existence de la localisation
+    }
+
+    @Test
+    @DisplayName("bonus : pagination")
+    void pagination() {
+        PageRequest pr = PageRequest.of(0, 5);
+        when(personRepository.findAll(pr)).thenReturn(new PageImpl<>(List.of(TestData.person(1L, "112233445", loc)), pr, 1));
+
+        assertThat(personService.getPage(pr).getTotalElements()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("bonus : statistiques par sexe et par tranche d'âge")
+    void statistiques() {
+        Person femme = TestData.person(2L, "223344556", loc);
+        femme.setSexe(Sexe.FEMININ);
+        femme.setDateNaissance(LocalDate.now().minusYears(70));
+        when(personRepository.findByLocalisationRegionIgnoreCase("Sud"))
+                .thenReturn(List.of(TestData.person(1L, "112233445", loc), femme));
+
+        StatistiquesRegionDto stats = personService.getStatistiques("Sud");
+
+        assertThat(stats.getTotal()).isEqualTo(2);
+        assertThat(stats.getParSexe()).containsEntry("MASCULIN", 1L).containsEntry("FEMININ", 1L);
+        assertThat(stats.getParTrancheAge()).containsEntry("65+", 1L).containsEntry("25-34", 1L);
+    }
+
+    @Test
+    @DisplayName("bonus : bornes des tranches d'âge")
+    void tranches() {
+        assertThat(PersonServiceImpl.trancheAge(0)).isEqualTo("0-14");
+        assertThat(PersonServiceImpl.trancheAge(15)).isEqualTo("15-24");
+        assertThat(PersonServiceImpl.trancheAge(34)).isEqualTo("25-34");
+        assertThat(PersonServiceImpl.trancheAge(35)).isEqualTo("35-49");
+        assertThat(PersonServiceImpl.trancheAge(64)).isEqualTo("50-64");
+        assertThat(PersonServiceImpl.trancheAge(65)).isEqualTo("65+");
     }
 }

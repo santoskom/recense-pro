@@ -2,6 +2,7 @@ package cm.recensepro.controller;
 
 import cm.recensepro.dto.PersonRequestDto;
 import cm.recensepro.dto.PersonResponseDto;
+import cm.recensepro.dto.StatistiquesRegionDto;
 import cm.recensepro.exception.ErrorResponse;
 import cm.recensepro.service.PersonService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,6 +14,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -49,6 +55,24 @@ public class PersonController {
     @GetMapping
     public ResponseEntity<List<PersonResponseDto>> getAll() {
         return ResponseEntity.ok(personService.getAll());
+    }
+
+    @Operation(summary = "Lister les personnes page par page (bonus)",
+            description = "Exemple : /api/v1/persons/page?page=0&size=5&sort=nom,asc")
+    @ApiResponse(responseCode = "200", description = "Une page de personnes avec les métadonnées de pagination")
+    @GetMapping("/page")
+    public ResponseEntity<Page<PersonResponseDto>> getPage(
+            @ParameterObject @PageableDefault(size = 10, sort = "nom", direction = Sort.Direction.ASC) Pageable pageable) {
+        return ResponseEntity.ok(personService.getPage(pageable));
+    }
+
+    @Operation(summary = "Statistiques d'une région (bonus)",
+            description = "Répartition des personnes recensées par sexe et par tranche d'âge.")
+    @ApiResponse(responseCode = "200", description = "Statistiques de la région")
+    @GetMapping("/region/{region}/stats")
+    public ResponseEntity<StatistiquesRegionDto> statistiques(
+            @Parameter(description = "Nom de la région", example = "Centre") @PathVariable String region) {
+        return ResponseEntity.ok(personService.getStatistiques(region));
     }
 
     @Operation(summary = "Détail d'une personne", description = "Recherche une personne par son identifiant.")
