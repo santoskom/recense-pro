@@ -1,0 +1,196 @@
+newman
+
+Recense Pro
+
+❏ 1. Scénarios de l'étape 8
+↳ 8.1 Recenser Jean Pierre MBALLA
+  POST http://localhost:8080/api/v1/persons [201 Created, 509B, 309ms]
+  ✓  201 Created
+  ✓  Nom en majuscules et âge calculé
+
+↳ S1 - 2e personne, même localisation
+  POST http://localhost:8080/api/v1/persons [201 Created, 517B, 25ms]
+  ✓  201 Created
+  ✓  Même localisation (pas de doublon)
+
+↳ S2 - Renvoyer la requête 8.1 (CNI en double)
+  POST http://localhost:8080/api/v1/persons [409 Conflict, 334B, 30ms]
+  ✓  409 Conflict
+  ✓  Message « déjà recensée »
+
+↳ S3 - Téléphone et nom invalides
+  POST http://localhost:8080/api/v1/persons [400 Bad Request, 373B, 22ms]
+  ✓  400 Bad Request
+  ✓  errors.telephone et errors.nom
+
+↳ S4 - Sexe inconnu (HOMME)
+  POST http://localhost:8080/api/v1/persons [400 Bad Request, 361B, 8ms]
+  ✓  400 Bad Request
+  ✓  Corps de requête illisible
+
+↳ S5 - Personne inexistante
+  GET http://localhost:8080/api/v1/persons/999 [404 Not Found, 319B, 20ms]
+  ✓  404 Not Found
+
+↳ S6 - Recherche par nom (mba)
+  GET http://localhost:8080/api/v1/persons/search?nom=mba [200 OK, 855B, 27ms]
+  ✓  200 OK
+  ✓  Contient MBALLA
+
+↳ S7 - Nombre de recensés au Sud
+  GET http://localhost:8080/api/v1/persons/region/sud/count [200 OK, 200B, 19ms]
+  ✓  200 OK
+  ✓  nombrePersonnes = 2
+
+↳ S8 - Supprimer une localisation habitée
+  DELETE http://localhost:8080/api/v1/localisations/1 [400 Bad Request, 341B, 15ms]
+  ✓  400 Bad Request
+  ✓  Localisation encore habitée
+
+↳ S9 - Changer de quartier (Angalé)
+  PUT http://localhost:8080/api/v1/persons/1 [200 OK, 503B, 27ms]
+  ✓  200 OK
+  ✓  Nouvelle localisation créée et associée
+
+↳ S10a - Supprimer la personne
+  DELETE http://localhost:8080/api/v1/persons/1 [204 No Content, 112B, 15ms]
+  ✓  204 No Content
+
+↳ S10b - Relire la personne supprimée
+  GET http://localhost:8080/api/v1/persons/1 [404 Not Found, 315B, 8ms]
+  ✓  404 Not Found
+
+❏ 2. Jeu de données (12 personnes, 8 régions)
+↳ Recenser Pauline NGONO (Centre)
+  POST http://localhost:8080/api/v1/persons [201 Created, 509B, 19ms]
+  ✓  201 Created
+
+↳ Recenser Serge ATANGANA (Centre)
+  POST http://localhost:8080/api/v1/persons [201 Created, 509B, 17ms]
+  ✓  201 Created
+
+↳ Recenser Brice OWONA (Centre)
+  POST http://localhost:8080/api/v1/persons [201 Created, 514B, 16ms]
+  ✓  201 Created
+
+↳ Recenser Rose EKAMBI (Littoral)
+  POST http://localhost:8080/api/v1/persons [201 Created, 509B, 15ms]
+  ✓  201 Created
+
+↳ Recenser Samuel DIN (Littoral)
+  POST http://localhost:8080/api/v1/persons [201 Created, 498B, 17ms]
+  ✓  201 Created
+
+↳ Recenser Hervé FOTSO (Ouest)
+  POST http://localhost:8080/api/v1/persons [201 Created, 505B, 16ms]
+  ✓  201 Created
+
+↳ Recenser Josiane KAMGA (Ouest)
+  POST http://localhost:8080/api/v1/persons [201 Created, 512B, 17ms]
+  ✓  201 Created
+
+↳ Recenser Aïssatou HAMADOU (Nord)
+  POST http://localhost:8080/api/v1/persons [201 Created, 516B, 15ms]
+  ✓  201 Created
+
+↳ Recenser Moussa BELLO (Nord)
+  POST http://localhost:8080/api/v1/persons [201 Created, 508B, 15ms]
+  ✓  201 Created
+
+↳ Recenser Kaltouma ABBA (Extrême-Nord)
+  POST http://localhost:8080/api/v1/persons [201 Created, 521B, 14ms]
+  ✓  201 Created
+
+↳ Recenser Oumarou NDJIDDA (Adamaoua)
+  POST http://localhost:8080/api/v1/persons [201 Created, 519B, 14ms]
+  ✓  201 Created
+
+↳ Recenser Eric TABI (Sud-Ouest)
+  POST http://localhost:8080/api/v1/persons [201 Created, 501B, 12ms]
+  ✓  201 Created
+
+❏ 3. Autres endpoints et bonus
+↳ Lister toutes les personnes
+  GET http://localhost:8080/api/v1/persons [200 OK, 4.62kB, 22ms]
+  ✓  200 OK
+  ✓  Au moins 10 personnes
+
+↳ Rechercher par CNI
+  GET http://localhost:8080/api/v1/persons/cni/100000004 [200 OK, 504B, 10ms]
+  ✓  200 OK
+  ✓  EKAMBI
+
+↳ Personnes de la région Centre
+  GET http://localhost:8080/api/v1/persons/region/Centre [200 OK, 1.19kB, 14ms]
+  ✓  3 personnes
+
+↳ Personnes de la région Sud (curl : /region/Sud)
+  GET http://localhost:8080/api/v1/persons/region/Sud [200 OK, 514B, 11ms]
+  ✓  200 OK
+
+↳ Lister les localisations
+  GET http://localhost:8080/api/v1/localisations [200 OK, 1.51kB, 9ms]
+  ✓  200 OK
+
+↳ Personnes d'une localisation
+  GET http://localhost:8080/api/v1/persons/localisation/12 [200 OK, 516B, 9ms]
+  ✓  200 OK
+
+↳ Localisations de la région Littoral
+  GET http://localhost:8080/api/v1/localisations/region/littoral [200 OK, 370B, 8ms]
+  ✓  2 localisations
+
+↳ Créer une localisation vide
+  POST http://localhost:8080/api/v1/localisations [201 Created, 274B, 15ms]
+  ✓  201 Created
+
+↳ Créer la même localisation (doublon)
+  POST http://localhost:8080/api/v1/localisations [409 Conflict, 318B, 8ms]
+  ✓  409 Conflict
+
+↳ Détail de la localisation
+  GET http://localhost:8080/api/v1/localisations/14 [200 OK, 269B, 7ms]
+  ✓  200 OK
+
+↳ Modifier la localisation
+  PUT http://localhost:8080/api/v1/localisations/14 [200 OK, 268B, 21ms]
+  ✓  200 OK
+  ✓  Quartier modifié
+
+↳ Supprimer la localisation vide
+  DELETE http://localhost:8080/api/v1/localisations/14 [204 No Content, 112B, 11ms]
+  ✓  204 No Content
+
+↳ Localisation inexistante
+  GET http://localhost:8080/api/v1/localisations/9999 [404 Not Found, 331B, 6ms]
+  ✓  404 Not Found
+
+↳ Bonus - Page 0, 5 éléments, tri par nom
+  GET http://localhost:8080/api/v1/persons/page?page=0&size=5&sort=nom,asc [200 OK, 1.95kB, 59ms]
+  ✓  200 OK
+  ✓  5 éléments
+
+↳ Bonus - Statistiques de la région Centre
+  GET http://localhost:8080/api/v1/persons/region/Centre/stats [200 OK, 305B, 20ms]
+  ✓  200 OK
+  ✓  Total 3
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                39 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                39 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                53 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 1454ms                                     │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 17.56kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 24ms [min: 6ms, max: 309ms, s.d.: 47ms] │
+└────────────────────────────────────────────────────────────────┘

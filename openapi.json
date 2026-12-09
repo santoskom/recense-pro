@@ -1,0 +1,1188 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Recense Pro API",
+        "description": "API REST de recensement en ligne des citoyens camerounais pour le BUCREP (Bureau Central des Recensements et des Études de Population). Chaque citoyen s'enregistre avec ses informations personnelles et son lieu de résidence (région, département, arrondissement, quartier).",
+        "contact": {
+            "name": "Équipe Recense Pro",
+            "url": "https://github.com/recense-pro",
+            "email": "contact@recensepro.cm"
+        },
+        "license": {
+            "name": "Usage pédagogique"
+        },
+        "version": "v1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080",
+            "description": "Serveur local"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Personnes",
+            "description": "Recensement des citoyens : inscription, consultation, recherches, modification"
+        },
+        {
+            "name": "Localisations",
+            "description": "Gestion des lieux de résidence (région, département, arrondissement, quartier)"
+        }
+    ],
+    "paths": {
+        "/api/v1/persons/{id}": {
+            "get": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Détail d'une personne",
+                "description": "Recherche une personne par son identifiant.",
+                "operationId": "getById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de la personne",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Personne trouvée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Aucune personne avec cet id",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Modifier une personne",
+                "description": "Remplace les informations de la personne. Si la localisation change, elle est retrouvée ou créée automatiquement.",
+                "operationId": "update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de la personne",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PersonRequestDto"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Personne modifiée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Données invalides",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Personne introuvable",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Nouvelle CNI déjà utilisée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Supprimer une personne",
+                "operationId": "delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de la personne",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Personne supprimée"
+                    },
+                    "404": {
+                        "description": "Personne introuvable",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/localisations/{id}": {
+            "get": {
+                "tags": [
+                    "Localisations"
+                ],
+                "summary": "Détail d'une localisation",
+                "operationId": "getById_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de la localisation",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Localisation trouvée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LocalisationResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Localisation introuvable",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Localisations"
+                ],
+                "summary": "Modifier une localisation",
+                "operationId": "update_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de la localisation",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LocalisationRequestDto"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Localisation modifiée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LocalisationResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Données invalides",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Localisation introuvable",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Une localisation identique existe déjà",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Localisations"
+                ],
+                "summary": "Supprimer une localisation",
+                "description": "Possible uniquement si aucune personne n'y est recensée.",
+                "operationId": "delete_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant de la localisation",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Localisation supprimée"
+                    },
+                    "400": {
+                        "description": "Localisation encore habitée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Localisation introuvable",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/persons": {
+            "get": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Lister toutes les personnes",
+                "description": "Renvoie toutes les personnes recensées.",
+                "operationId": "getAll",
+                "responses": {
+                    "200": {
+                        "description": "Liste des personnes (éventuellement vide)",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PersonResponseDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Se recenser",
+                "description": "Enregistre une nouvelle personne avec son lieu de résidence. La localisation est réutilisée si elle existe déjà (pas de doublon). Le nom est stocké en majuscules et l'âge est calculé.",
+                "operationId": "recenser",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PersonRequestDto"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Personne recensée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Données invalides ou JSON illisible",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "CNI déjà recensée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/localisations": {
+            "get": {
+                "tags": [
+                    "Localisations"
+                ],
+                "summary": "Lister les localisations",
+                "operationId": "getAll_1",
+                "responses": {
+                    "200": {
+                        "description": "Liste des localisations",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/LocalisationResponseDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Localisations"
+                ],
+                "summary": "Créer une localisation",
+                "description": "Refusé si une localisation identique existe déjà.",
+                "operationId": "create",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LocalisationRequestDto"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Localisation créée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LocalisationResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Données invalides",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Localisation déjà existante",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/persons/search": {
+            "get": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Rechercher par nom",
+                "description": "Recherche partielle et insensible à la casse : « mba » trouve MBALLA et ESSOMBA.",
+                "operationId": "searchByNom",
+                "parameters": [
+                    {
+                        "name": "nom",
+                        "in": "query",
+                        "description": "Tout ou partie du nom",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "mba"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Personnes correspondantes",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PersonResponseDto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Paramètre nom manquant",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/persons/region/{region}": {
+            "get": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Personnes d'une région",
+                "description": "Insensible à la casse (sud = Sud).",
+                "operationId": "getByRegion",
+                "parameters": [
+                    {
+                        "name": "region",
+                        "in": "path",
+                        "description": "Nom de la région",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Sud"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Personnes résidant dans la région",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PersonResponseDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/persons/region/{region}/stats": {
+            "get": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Statistiques d'une région (bonus)",
+                "description": "Répartition des personnes recensées par sexe et par tranche d'âge.",
+                "operationId": "statistiques",
+                "parameters": [
+                    {
+                        "name": "region",
+                        "in": "path",
+                        "description": "Nom de la région",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Centre"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Statistiques de la région",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StatistiquesRegionDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/persons/region/{region}/count": {
+            "get": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Nombre de recensés d'une région",
+                "operationId": "countByRegion",
+                "parameters": [
+                    {
+                        "name": "region",
+                        "in": "path",
+                        "description": "Nom de la région",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Sud"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Objet { region, nombrePersonnes }",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/persons/page": {
+            "get": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Lister les personnes page par page (bonus)",
+                "description": "Exemple : /api/v1/persons/page?page=0&size=5&sort=nom,asc",
+                "operationId": "getPage",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page index (0..N)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 0,
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "description": "The size of the page to be returned",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "default": [
+                                "nom,ASC"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Une page de personnes avec les métadonnées de pagination",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PagedModelPersonResponseDto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/persons/localisation/{localisationId}": {
+            "get": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Personnes d'une localisation",
+                "operationId": "getByLocalisation",
+                "parameters": [
+                    {
+                        "name": "localisationId",
+                        "in": "path",
+                        "description": "Identifiant de la localisation",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Personnes de la localisation",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PersonResponseDto"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Localisation introuvable",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/persons/cni/{numeroCni}": {
+            "get": {
+                "tags": [
+                    "Personnes"
+                ],
+                "summary": "Rechercher par numéro de CNI",
+                "operationId": "getByCni",
+                "parameters": [
+                    {
+                        "name": "numeroCni",
+                        "in": "path",
+                        "description": "Numéro de CNI",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": 112233445
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Personne trouvée",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PersonResponseDto"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Aucune personne avec cette CNI",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/localisations/region/{region}": {
+            "get": {
+                "tags": [
+                    "Localisations"
+                ],
+                "summary": "Localisations d'une région",
+                "description": "Insensible à la casse.",
+                "operationId": "getByRegion_1",
+                "parameters": [
+                    {
+                        "name": "region",
+                        "in": "path",
+                        "description": "Nom de la région",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Centre"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Localisations de la région",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/LocalisationResponseDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "LocalisationRequestDto": {
+                "type": "object",
+                "description": "Lieu de résidence envoyé par le client",
+                "properties": {
+                    "region": {
+                        "type": "string",
+                        "description": "Région du Cameroun",
+                        "example": "Sud",
+                        "minLength": 1
+                    },
+                    "departement": {
+                        "type": "string",
+                        "description": "Département",
+                        "example": "Mvila",
+                        "minLength": 1
+                    },
+                    "arrondissement": {
+                        "type": "string",
+                        "description": "Arrondissement",
+                        "example": "Ebolowa 1er",
+                        "minLength": 1
+                    },
+                    "quartier": {
+                        "type": "string",
+                        "description": "Quartier",
+                        "example": "Nko'ovos",
+                        "minLength": 1
+                    }
+                },
+                "required": [
+                    "arrondissement",
+                    "departement",
+                    "quartier",
+                    "region"
+                ]
+            },
+            "PersonRequestDto": {
+                "type": "object",
+                "description": "Formulaire de recensement envoyé par le citoyen (avec sa localisation)",
+                "properties": {
+                    "numeroCni": {
+                        "type": "string",
+                        "description": "Numéro de la carte nationale d'identité (unique)",
+                        "example": "112233445",
+                        "maxLength": 20,
+                        "minLength": 9
+                    },
+                    "nom": {
+                        "type": "string",
+                        "description": "Nom de famille (enregistré en majuscules)",
+                        "example": "Mballa",
+                        "minLength": 1
+                    },
+                    "prenom": {
+                        "type": "string",
+                        "description": "Prénom(s)",
+                        "example": "Jean Pierre",
+                        "minLength": 1
+                    },
+                    "dateNaissance": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Date de naissance au format aaaa-mm-jj, dans le passé",
+                        "example": "1998-04-12"
+                    },
+                    "sexe": {
+                        "type": "string",
+                        "description": "Sexe",
+                        "enum": [
+                            "MASCULIN",
+                            "FEMININ"
+                        ],
+                        "example": "MASCULIN"
+                    },
+                    "telephone": {
+                        "type": "string",
+                        "description": "Téléphone camerounais : 9 chiffres commençant par 6",
+                        "example": "677112233",
+                        "pattern": "^6\\d{8}$"
+                    },
+                    "profession": {
+                        "type": "string",
+                        "description": "Profession (facultatif)",
+                        "example": "Enseignant"
+                    },
+                    "situationMatrimoniale": {
+                        "type": "string",
+                        "description": "Situation matrimoniale",
+                        "enum": [
+                            "CELIBATAIRE",
+                            "MARIE",
+                            "DIVORCE",
+                            "VEUF"
+                        ],
+                        "example": "MARIE"
+                    },
+                    "nombreEnfants": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Nombre d'enfants (0 par défaut)",
+                        "example": 2,
+                        "minimum": 0
+                    },
+                    "localisation": {
+                        "$ref": "#/components/schemas/LocalisationRequestDto",
+                        "description": "Lieu de résidence ; réutilisé s'il existe déjà, créé sinon"
+                    }
+                },
+                "required": [
+                    "dateNaissance",
+                    "localisation",
+                    "nom",
+                    "numeroCni",
+                    "prenom",
+                    "sexe"
+                ]
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "description": "Format uniforme des réponses d'erreur",
+                "properties": {
+                    "timestamp": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Date et heure de l'erreur",
+                        "example": "2026-12-09T20:15:30"
+                    },
+                    "status": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Code HTTP",
+                        "example": 400
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Message lisible",
+                        "example": "Données invalides"
+                    },
+                    "path": {
+                        "type": "string",
+                        "description": "URL appelée",
+                        "example": "/api/v1/persons"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "Détail par champ (erreurs de validation uniquement)",
+                        "example": {
+                            "telephone": "Le téléphone doit contenir 9 chiffres et commencer par 6"
+                        }
+                    }
+                }
+            },
+            "LocalisationResponseDto": {
+                "type": "object",
+                "description": "Localisation renvoyée par l'API",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Identifiant de la localisation",
+                        "example": 1
+                    },
+                    "region": {
+                        "type": "string",
+                        "description": "Région du Cameroun",
+                        "example": "Sud"
+                    },
+                    "departement": {
+                        "type": "string",
+                        "description": "Département",
+                        "example": "Mvila"
+                    },
+                    "arrondissement": {
+                        "type": "string",
+                        "description": "Arrondissement",
+                        "example": "Ebolowa 1er"
+                    },
+                    "quartier": {
+                        "type": "string",
+                        "description": "Quartier",
+                        "example": "Nko'ovos"
+                    }
+                }
+            },
+            "PersonResponseDto": {
+                "type": "object",
+                "description": "Personne recensée renvoyée par l'API",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Identifiant de la personne",
+                        "example": 1
+                    },
+                    "numeroCni": {
+                        "type": "string",
+                        "description": "Numéro de CNI",
+                        "example": "112233445"
+                    },
+                    "nom": {
+                        "type": "string",
+                        "description": "Nom en majuscules",
+                        "example": "MBALLA"
+                    },
+                    "prenom": {
+                        "type": "string",
+                        "description": "Prénom(s)",
+                        "example": "Jean Pierre"
+                    },
+                    "dateNaissance": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Date de naissance",
+                        "example": "1998-04-12"
+                    },
+                    "age": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Âge calculé à partir de la date de naissance",
+                        "example": 28
+                    },
+                    "sexe": {
+                        "type": "string",
+                        "description": "Sexe",
+                        "enum": [
+                            "MASCULIN",
+                            "FEMININ"
+                        ],
+                        "example": "MASCULIN"
+                    },
+                    "telephone": {
+                        "type": "string",
+                        "description": "Téléphone",
+                        "example": "677112233"
+                    },
+                    "profession": {
+                        "type": "string",
+                        "description": "Profession",
+                        "example": "Enseignant"
+                    },
+                    "situationMatrimoniale": {
+                        "type": "string",
+                        "description": "Situation matrimoniale",
+                        "enum": [
+                            "CELIBATAIRE",
+                            "MARIE",
+                            "DIVORCE",
+                            "VEUF"
+                        ],
+                        "example": "MARIE"
+                    },
+                    "nombreEnfants": {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Nombre d'enfants",
+                        "example": 2
+                    },
+                    "localisation": {
+                        "$ref": "#/components/schemas/LocalisationResponseDto",
+                        "description": "Lieu de résidence"
+                    }
+                }
+            },
+            "StatistiquesRegionDto": {
+                "type": "object",
+                "description": "Statistiques de recensement d'une région (bonus)",
+                "properties": {
+                    "region": {
+                        "type": "string",
+                        "description": "Région",
+                        "example": "Centre"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Nombre total de personnes recensées",
+                        "example": 4
+                    },
+                    "parSexe": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "description": "Répartition par sexe",
+                        "example": {
+                            "MASCULIN": 2,
+                            "FEMININ": 2
+                        }
+                    },
+                    "parTrancheAge": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer",
+                            "format": "int64"
+                        },
+                        "description": "Répartition par tranche d'âge",
+                        "example": {
+                            "0-14": 0,
+                            "15-24": 1,
+                            "25-34": 2,
+                            "35-49": 1,
+                            "50-64": 0,
+                            "65+": 0
+                        }
+                    }
+                }
+            },
+            "PageMetadata": {
+                "type": "object",
+                "properties": {
+                    "size": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "number": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "PagedModelPersonResponseDto": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonResponseDto"
+                        }
+                    },
+                    "page": {
+                        "$ref": "#/components/schemas/PageMetadata"
+                    }
+                }
+            }
+        }
+    }
+}

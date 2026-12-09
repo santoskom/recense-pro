@@ -1,0 +1,1540 @@
+{
+  "info": {
+    "_postman_id": "d502d83c-5da0-4abe-be15-0aeca7898816",
+    "name": "Recense Pro",
+    "description": "Collection de test de l'API Recense Pro (TP Spring Boot). Exécuter les dossiers dans l'ordre sur une base vide : 1) Scénarios de l'étape 8, 2) Jeu de données, 3) Autres endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Scénarios de l'étape 8",
+      "item": [
+        {
+          "name": "8.1 Recenser Jean Pierre MBALLA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"112233445\",\n  \"nom\": \"Mballa\",\n  \"prenom\": \"Jean Pierre\",\n  \"dateNaissance\": \"1998-04-12\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"677112233\",\n  \"profession\": \"Enseignant\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 2,\n  \"localisation\": {\n    \"region\": \"Sud\",\n    \"departement\": \"Mvila\",\n    \"arrondissement\": \"Ebolowa 1er\",\n    \"quartier\": \"Nko'ovos\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Nom en majuscules et âge calculé\", () => { pm.expect(r.nom).to.eql(\"MBALLA\"); pm.expect(r.age).to.be.a(\"number\"); });",
+                  "pm.collectionVariables.set(\"personId\", r.id);",
+                  "pm.collectionVariables.set(\"locId\", r.localisation.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S1 - 2e personne, même localisation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"223344556\",\n  \"nom\": \"Essomba\",\n  \"prenom\": \"Marie Claire\",\n  \"dateNaissance\": \"1995-09-03\",\n  \"sexe\": \"FEMININ\",\n  \"telephone\": \"699445566\",\n  \"profession\": \"Infirmière\",\n  \"situationMatrimoniale\": \"CELIBATAIRE\",\n  \"nombreEnfants\": 1,\n  \"localisation\": {\n    \"region\": \"Sud\",\n    \"departement\": \"Mvila\",\n    \"arrondissement\": \"Ebolowa 1er\",\n    \"quartier\": \"Nko'ovos\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Même localisation (pas de doublon)\", () => pm.expect(pm.response.json().localisation.id).to.eql(Number(pm.collectionVariables.get(\"locId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S2 - Renvoyer la requête 8.1 (CNI en double)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"112233445\",\n  \"nom\": \"Mballa\",\n  \"prenom\": \"Jean Pierre\",\n  \"dateNaissance\": \"1998-04-12\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"677112233\",\n  \"profession\": \"Enseignant\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 2,\n  \"localisation\": {\n    \"region\": \"Sud\",\n    \"departement\": \"Mvila\",\n    \"arrondissement\": \"Ebolowa 1er\",\n    \"quartier\": \"Nko'ovos\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 Conflict\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Message « déjà recensée »\", () => pm.expect(pm.response.json().message).to.include(\"déjà recensée\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S3 - Téléphone et nom invalides",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"998877665\",\n  \"nom\": \"\",\n  \"prenom\": \"Jean Pierre\",\n  \"dateNaissance\": \"1998-04-12\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"22233\",\n  \"profession\": \"Enseignant\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 2,\n  \"localisation\": {\n    \"region\": \"Sud\",\n    \"departement\": \"Mvila\",\n    \"arrondissement\": \"Ebolowa 1er\",\n    \"quartier\": \"Nko'ovos\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "const e = pm.response.json().errors;",
+                  "pm.test(\"errors.telephone et errors.nom\", () => { pm.expect(e).to.have.property(\"telephone\"); pm.expect(e).to.have.property(\"nom\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S4 - Sexe inconnu (HOMME)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"998877666\",\n  \"nom\": \"Mballa\",\n  \"prenom\": \"Jean Pierre\",\n  \"dateNaissance\": \"1998-04-12\",\n  \"sexe\": \"HOMME\",\n  \"telephone\": \"677112233\",\n  \"profession\": \"Enseignant\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 2,\n  \"localisation\": {\n    \"region\": \"Sud\",\n    \"departement\": \"Mvila\",\n    \"arrondissement\": \"Ebolowa 1er\",\n    \"quartier\": \"Nko'ovos\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Corps de requête illisible\", () => pm.expect(pm.response.json().message).to.include(\"illisible\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S5 - Personne inexistante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S6 - Recherche par nom (mba)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/search?nom=mba",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "mba"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Contient MBALLA\", () => pm.expect(pm.response.json().map(p => p.nom)).to.include(\"MBALLA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S7 - Nombre de recensés au Sud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/region/sud/count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "region",
+                "sud",
+                "count"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"nombrePersonnes = 2\", () => pm.expect(pm.response.json().nombrePersonnes).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S8 - Supprimer une localisation habitée",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/localisations/{{locId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "localisations",
+                "{{locId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Localisation encore habitée\", () => pm.expect(pm.response.json().message).to.include(\"Impossible de supprimer\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S9 - Changer de quartier (Angalé)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/{{personId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "{{personId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"112233445\",\n  \"nom\": \"Mballa\",\n  \"prenom\": \"Jean Pierre\",\n  \"dateNaissance\": \"1998-04-12\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"677112233\",\n  \"profession\": \"Enseignant\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 2,\n  \"localisation\": {\n    \"region\": \"Sud\",\n    \"departement\": \"Mvila\",\n    \"arrondissement\": \"Ebolowa 1er\",\n    \"quartier\": \"Angalé\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const l = pm.response.json().localisation;",
+                  "pm.test(\"Nouvelle localisation créée et associée\", () => { pm.expect(l.quartier).to.eql(\"Angalé\"); pm.expect(l.id).to.not.eql(Number(pm.collectionVariables.get(\"locId\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S10a - Supprimer la personne",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/{{personId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "{{personId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S10b - Relire la personne supprimée",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/{{personId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "{{personId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Jeu de données (12 personnes, 8 régions)",
+      "item": [
+        {
+          "name": "Recenser Pauline NGONO (Centre)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000001\",\n  \"nom\": \"Ngono\",\n  \"prenom\": \"Pauline\",\n  \"dateNaissance\": \"1987-02-14\",\n  \"sexe\": \"FEMININ\",\n  \"telephone\": \"677000001\",\n  \"profession\": \"Commerçante\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 3,\n  \"localisation\": {\n    \"region\": \"Centre\",\n    \"departement\": \"Mfoundi\",\n    \"arrondissement\": \"Yaoundé 3e\",\n    \"quartier\": \"Efoulan\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Serge ATANGANA (Centre)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000002\",\n  \"nom\": \"Atangana\",\n  \"prenom\": \"Serge\",\n  \"dateNaissance\": \"1979-11-30\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"699000002\",\n  \"profession\": \"Ingénieur\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 4,\n  \"localisation\": {\n    \"region\": \"Centre\",\n    \"departement\": \"Mfoundi\",\n    \"arrondissement\": \"Yaoundé 3e\",\n    \"quartier\": \"Efoulan\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Brice OWONA (Centre)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000003\",\n  \"nom\": \"Owona\",\n  \"prenom\": \"Brice\",\n  \"dateNaissance\": \"2001-06-21\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"655000003\",\n  \"profession\": \"Étudiant\",\n  \"situationMatrimoniale\": \"CELIBATAIRE\",\n  \"nombreEnfants\": 0,\n  \"localisation\": {\n    \"region\": \"Centre\",\n    \"departement\": \"Mfoundi\",\n    \"arrondissement\": \"Yaoundé 6e\",\n    \"quartier\": \"Biyem-Assi\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Rose EKAMBI (Littoral)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000004\",\n  \"nom\": \"Ekambi\",\n  \"prenom\": \"Rose\",\n  \"dateNaissance\": \"1992-08-09\",\n  \"sexe\": \"FEMININ\",\n  \"telephone\": \"670000004\",\n  \"profession\": \"Comptable\",\n  \"situationMatrimoniale\": \"DIVORCE\",\n  \"nombreEnfants\": 1,\n  \"localisation\": {\n    \"region\": \"Littoral\",\n    \"departement\": \"Wouri\",\n    \"arrondissement\": \"Douala 5e\",\n    \"quartier\": \"Bonamoussadi\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Samuel DIN (Littoral)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000005\",\n  \"nom\": \"Din\",\n  \"prenom\": \"Samuel\",\n  \"dateNaissance\": \"1965-01-05\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"677000005\",\n  \"profession\": \"Pêcheur\",\n  \"situationMatrimoniale\": \"VEUF\",\n  \"nombreEnfants\": 6,\n  \"localisation\": {\n    \"region\": \"Littoral\",\n    \"departement\": \"Wouri\",\n    \"arrondissement\": \"Douala 1er\",\n    \"quartier\": \"Akwa\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Hervé FOTSO (Ouest)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000006\",\n  \"nom\": \"Fotso\",\n  \"prenom\": \"Hervé\",\n  \"dateNaissance\": \"1985-03-17\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"699000006\",\n  \"profession\": \"Commerçant\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 3,\n  \"localisation\": {\n    \"region\": \"Ouest\",\n    \"departement\": \"Mifi\",\n    \"arrondissement\": \"Bafoussam 1er\",\n    \"quartier\": \"Tamdja\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Josiane KAMGA (Ouest)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000007\",\n  \"nom\": \"Kamga\",\n  \"prenom\": \"Josiane\",\n  \"dateNaissance\": \"1999-12-02\",\n  \"sexe\": \"FEMININ\",\n  \"telephone\": \"651000007\",\n  \"profession\": \"Couturière\",\n  \"situationMatrimoniale\": \"CELIBATAIRE\",\n  \"nombreEnfants\": 0,\n  \"localisation\": {\n    \"region\": \"Ouest\",\n    \"departement\": \"Mifi\",\n    \"arrondissement\": \"Bafoussam 2e\",\n    \"quartier\": \"Kouogouo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Aïssatou HAMADOU (Nord)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000008\",\n  \"nom\": \"Hamadou\",\n  \"prenom\": \"Aïssatou\",\n  \"dateNaissance\": \"1990-05-28\",\n  \"sexe\": \"FEMININ\",\n  \"telephone\": \"677000008\",\n  \"profession\": \"Sage-femme\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 2,\n  \"localisation\": {\n    \"region\": \"Nord\",\n    \"departement\": \"Bénoué\",\n    \"arrondissement\": \"Garoua 1er\",\n    \"quartier\": \"Roumdé Adjia\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Moussa BELLO (Nord)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000009\",\n  \"nom\": \"Bello\",\n  \"prenom\": \"Moussa\",\n  \"dateNaissance\": \"1975-07-11\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"699000009\",\n  \"profession\": \"Éleveur\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 7,\n  \"localisation\": {\n    \"region\": \"Nord\",\n    \"departement\": \"Bénoué\",\n    \"arrondissement\": \"Garoua 2e\",\n    \"quartier\": \"Poumpoumré\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Kaltouma ABBA (Extrême-Nord)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000010\",\n  \"nom\": \"Abba\",\n  \"prenom\": \"Kaltouma\",\n  \"dateNaissance\": \"2003-10-19\",\n  \"sexe\": \"FEMININ\",\n  \"telephone\": \"656000010\",\n  \"profession\": \"Étudiante\",\n  \"situationMatrimoniale\": \"CELIBATAIRE\",\n  \"nombreEnfants\": 0,\n  \"localisation\": {\n    \"region\": \"Extrême-Nord\",\n    \"departement\": \"Diamaré\",\n    \"arrondissement\": \"Maroua 1er\",\n    \"quartier\": \"Domayo\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Oumarou NDJIDDA (Adamaoua)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000011\",\n  \"nom\": \"Ndjidda\",\n  \"prenom\": \"Oumarou\",\n  \"dateNaissance\": \"1958-04-03\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"677000011\",\n  \"profession\": \"Agriculteur\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 8,\n  \"localisation\": {\n    \"region\": \"Adamaoua\",\n    \"departement\": \"Vina\",\n    \"arrondissement\": \"Ngaoundéré 1er\",\n    \"quartier\": \"Joli Soir\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recenser Eric TABI (Sud-Ouest)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCni\": \"100000012\",\n  \"nom\": \"Tabi\",\n  \"prenom\": \"Eric\",\n  \"dateNaissance\": \"1993-09-25\",\n  \"sexe\": \"MASCULIN\",\n  \"telephone\": \"679000012\",\n  \"profession\": \"Informaticien\",\n  \"situationMatrimoniale\": \"MARIE\",\n  \"nombreEnfants\": 1,\n  \"localisation\": {\n    \"region\": \"Sud-Ouest\",\n    \"departement\": \"Fako\",\n    \"arrondissement\": \"Buea\",\n    \"quartier\": \"Molyko\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Autres endpoints et bonus",
+      "item": [
+        {
+          "name": "Lister toutes les personnes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Au moins 10 personnes\", () => pm.expect(pm.response.json().length).to.be.at.least(10));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rechercher par CNI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/cni/100000004",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "cni",
+                "100000004"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"EKAMBI\", () => pm.expect(pm.response.json().nom).to.eql(\"EKAMBI\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Personnes de la région Centre",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/region/Centre",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "region",
+                "Centre"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"3 personnes\", () => pm.expect(pm.response.json().length).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Personnes de la région Sud (curl : /region/Sud)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/region/Sud",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "region",
+                "Sud"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister les localisations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/localisations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "localisations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"anyLocId\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Personnes d'une localisation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/localisation/{{anyLocId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "localisation",
+                "{{anyLocId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Localisations de la région Littoral",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/localisations/region/littoral",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "localisations",
+                "region",
+                "littoral"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"2 localisations\", () => pm.expect(pm.response.json().length).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer une localisation vide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/localisations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "localisations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"region\": \"Est\",\n  \"departement\": \"Lom-et-Djerem\",\n  \"arrondissement\": \"Bertoua 1er\",\n  \"quartier\": \"Tigaza\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"newLocId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer la même localisation (doublon)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/localisations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "localisations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"region\": \"est\",\n  \"departement\": \"lom-et-djerem\",\n  \"arrondissement\": \"bertoua 1er\",\n  \"quartier\": \"tigaza\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 Conflict\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Détail de la localisation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/localisations/{{newLocId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "localisations",
+                "{{newLocId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier la localisation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/localisations/{{newLocId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "localisations",
+                "{{newLocId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"region\": \"Est\",\n  \"departement\": \"Lom-et-Djerem\",\n  \"arrondissement\": \"Bertoua 2e\",\n  \"quartier\": \"Mokolo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Quartier modifié\", () => pm.expect(pm.response.json().quartier).to.eql(\"Mokolo\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Supprimer la localisation vide",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/localisations/{{newLocId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "localisations",
+                "{{newLocId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Localisation inexistante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/localisations/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "localisations",
+                "9999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bonus - Page 0, 5 éléments, tri par nom",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/page?page=0&size=5&sort=nom,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "page"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                },
+                {
+                  "key": "sort",
+                  "value": "nom,asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"5 éléments\", () => pm.expect(pm.response.json().content.length).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bonus - Statistiques de la région Centre",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/persons/region/Centre/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "persons",
+                "region",
+                "Centre",
+                "stats"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Total 3\", () => pm.expect(pm.response.json().total).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "personId",
+      "value": "1"
+    },
+    {
+      "key": "locId",
+      "value": "1"
+    },
+    {
+      "key": "anyLocId",
+      "value": "1"
+    },
+    {
+      "key": "newLocId",
+      "value": "1"
+    }
+  ]
+}
