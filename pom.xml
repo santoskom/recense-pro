@@ -63,11 +63,11 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Base en mémoire pour les tests (@DataJpaTest) -->
+        <!-- Base H2 : tests (@DataJpaTest) et profil « h2 » pour lancer l'API sans MySQL -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>test</scope>
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 

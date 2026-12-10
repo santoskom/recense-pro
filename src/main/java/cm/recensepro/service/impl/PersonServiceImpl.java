@@ -36,6 +36,14 @@ public class PersonServiceImpl implements PersonService {
                         "Personne introuvable avec l'id " + id));
     }
 
+    // Mobile : localisationID d'une localisation existante ; Postman/Swagger : objet localisation
+    private Localisation localisationDe(PersonRequestDto dto) {
+        if (dto.getLocalisationID() != null) {
+            return localisationService.getEntity(dto.getLocalisationID());
+        }
+        return localisationService.findOrCreate(dto.getLocalisation());
+    }
+
     private List<PersonResponseDto> toDtoList(List<Person> persons) {
         return persons.stream().map(PersonMapper::toDto).toList();
     }
@@ -48,7 +56,7 @@ public class PersonServiceImpl implements PersonService {
                     "La personne avec la CNI " + dto.getNumeroCni() + " est déjà recensée");
         }
         // Règle 2 : on réutilise la localisation si elle existe déjà
-        Localisation localisation = localisationService.findOrCreate(dto.getLocalisation());
+        Localisation localisation = localisationDe(dto);
         Person saved = personRepository.save(PersonMapper.toEntity(dto, localisation));
         return PersonMapper.toDto(saved);
     }
@@ -107,7 +115,7 @@ public class PersonServiceImpl implements PersonService {
         if (!p.getNumeroCni().equals(nouvelleCni) && personRepository.existsByNumeroCni(nouvelleCni)) {
             throw new DuplicateResourceException("La CNI " + nouvelleCni + " est déjà utilisée");
         }
-        Localisation localisation = localisationService.findOrCreate(dto.getLocalisation());
+        Localisation localisation = localisationDe(dto);
         PersonMapper.updateEntity(p, dto, localisation);
         return PersonMapper.toDto(personRepository.save(p));
     }

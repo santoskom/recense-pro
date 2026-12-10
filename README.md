@@ -159,3 +159,13 @@ Rapport de couverture : `target/site/jacoco/index.html` (service : 99 %). Captur
 - `openapi.json`
 - `docs/Rapport_Recherche_Recense_Pro.pdf` (tests automatisés et documentation de l'API)
 - `docs/captures/` (Swagger UI, JaCoCo, base de données, exécution Postman)
+
+## Utilisation avec l'application mobile Android (sans MySQL)
+
+1. Double-cliquer sur `lancer-api.bat` (clic droit → « Exécuter en tant qu'administrateur » pour ouvrir le port 8080 du pare-feu).
+   L'API démarre avec une base H2 locale (dossier `data/`), MySQL n'est pas nécessaire. Prérequis : JDK 17+.
+2. Le script affiche l'adresse IPv4 du PC. Dans l'application, toucher « ⚙ Serveur » et saisir `http://<IP du PC>:8080/`
+   (téléphone sur le même Wi-Fi).
+
+Compatibilité mobile : `/api/v1/personnes` est un alias de `/api/v1/persons`, le recensement accepte `localisationID`
+(identifiant d'une localisation existante) à la place de l'objet `localisation`, et chaque localisation renvoie aussi `localisationId`.

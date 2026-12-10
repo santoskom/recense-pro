@@ -5,7 +5,8 @@ import cm.recensepro.entity.enums.SituationMatrimoniale;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import lombok.AllArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,7 +14,6 @@ import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "Formulaire de recensement envoyé par le citoyen (avec sa localisation)")
 public class PersonRequestDto {
 
@@ -60,6 +60,33 @@ public class PersonRequestDto {
     @Schema(description = "Lieu de résidence ; réutilisé s'il existe déjà, créé sinon",
             requiredMode = Schema.RequiredMode.REQUIRED)
     @Valid
-    @NotNull(message = "La localisation est obligatoire")
     private LocalisationRequestDto localisation;
+
+    @Schema(description = "Identifiant d'une localisation existante (utilisé par l'application mobile), "
+            + "à la place de l'objet localisation", example = "1")
+    @JsonProperty("localisationID")
+    private Long localisationID;
+
+    public PersonRequestDto(String numeroCni, String nom, String prenom, LocalDate dateNaissance,
+                            Sexe sexe, String telephone, String profession,
+                            SituationMatrimoniale situationMatrimoniale, Integer nombreEnfants,
+                            LocalisationRequestDto localisation) {
+        this.numeroCni = numeroCni;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.dateNaissance = dateNaissance;
+        this.sexe = sexe;
+        this.telephone = telephone;
+        this.profession = profession;
+        this.situationMatrimoniale = situationMatrimoniale;
+        this.nombreEnfants = nombreEnfants;
+        this.localisation = localisation;
+    }
+
+    // Il faut l'objet localisation (Postman, Swagger) ou son identifiant (application mobile)
+    @JsonIgnore
+    @AssertTrue(message = "La localisation est obligatoire")
+    public boolean isLocalisationFournie() {
+        return localisation != null || localisationID != null;
+    }
 }

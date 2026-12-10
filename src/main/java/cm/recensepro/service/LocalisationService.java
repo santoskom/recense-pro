@@ -22,4 +22,7 @@ public interface LocalisationService {
 
     // Utilisée par PersonService : renvoie la localisation existante ou la crée
     Localisation findOrCreate(LocalisationRequestDto dto);
+
+    // Utilisée par PersonService quand le client envoie localisationID (404 si absente)
+    Localisation getEntity(Long id);
 }

@@ -92,6 +92,12 @@ public class LocalisationServiceImpl implements LocalisationService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Localisation getEntity(Long id) {
+        return findEntity(id);
+    }
+
+    @Override
     public Localisation findOrCreate(LocalisationRequestDto dto) {
         return findSame(dto)
                 .orElseGet(() -> localisationRepository.save(LocalisationMapper.toEntity(dto)));

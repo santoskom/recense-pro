@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/persons")
+@RequestMapping({"/api/v1/persons", "/api/v1/personnes"})
 @RequiredArgsConstructor
 @Tag(name = "Personnes", description = "Recensement des citoyens : inscription, consultation, recherches, modification")
 public class PersonController {
