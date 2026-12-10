@@ -163,7 +163,7 @@ Rapport de couverture : `target/site/jacoco/index.html` (service : 99 %). Captur
 ## Utilisation avec l'application mobile Android (sans MySQL)
 
 1. Double-cliquer sur `lancer-api.bat` (clic droit → « Exécuter en tant qu'administrateur » pour ouvrir le port 8080 du pare-feu).
-   L'API démarre avec une base H2 locale (dossier `data/`), MySQL n'est pas nécessaire. Prérequis : JDK 17+.
+   L'API démarre avec une base H2 locale (dossier `data/`), MySQL n'est pas nécessaire. Au premier lancement, le script télécharge un Java 21 portable dans `jdk/` (rien n'est installé sur le PC).
 2. Le script affiche l'adresse IPv4 du PC. Dans l'application, toucher « ⚙ Serveur » et saisir `http://<IP du PC>:8080/`
    (téléphone sur le même Wi-Fi).
 

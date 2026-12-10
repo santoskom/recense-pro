@@ -6,3 +6,6 @@ target/
 .DS_Store
 *.log
 data/
+jdk/
+jdk.zip
+jdk-tmp/
