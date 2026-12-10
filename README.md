@@ -6,7 +6,7 @@ modification, suppression et gestion des localisations, via Retrofit + Gson.
 ## Tester sans Android Studio
 
 1. Chaque `push` lance GitHub Actions (onglet **Actions** → « Construire l'APK »), qui compile l'APK.
-2. Télécharger l'artefact **RecensePro-apk**, copier `app-debug.apk` sur le téléphone, l'ouvrir
+2. Sur le téléphone, ouvrir https://github.com/santoskom/recense-pro/releases/download/apk-mobile/RecensePro.apk, l'ouvrir
    et autoriser « Installer des applis inconnues ».
 3. Au premier lancement l'application est en **mode démo** : une fausse API en mémoire
    (`network/DemoApiInterceptor.java`) répond comme l'API recensePro (codes 200/201/204/400/404/409).

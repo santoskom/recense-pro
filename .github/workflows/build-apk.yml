@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -22,3 +25,16 @@ jobs:
         with:
           name: RecensePro-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Renommer l'APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk RecensePro.apk
+      - name: Publier l'APK (lien direct à ouvrir depuis le téléphone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-mobile
+          name: Recense Pro mobile (APK à installer)
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: RecensePro.apk
+          body: |
+            Ouvrir ce lien depuis le téléphone Android, télécharger RecensePro.apk puis l'installer
+            (autoriser « Installer des applis inconnues »). Au premier lancement : mode démo, sans serveur.
