@@ -26,7 +26,7 @@ set "PATH=%JAVA_HOME%\bin;%PATH%"
 
 echo.
 echo === Adresse a saisir dans l'application (bouton "Serveur") ===
-for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do echo    http://%%a:8080/
+for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do for /f "tokens=*" %%b in ("%%a") do echo    http://%%b:8080/
 echo (prendre celle du Wi-Fi, en general 192.168.x.x, sans espace)
 echo.
 REM Ouvre le port 8080 dans le pare-feu Windows (seulement si le script est lance en administrateur)
