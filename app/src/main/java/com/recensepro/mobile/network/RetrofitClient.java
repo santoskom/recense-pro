@@ -42,7 +42,7 @@ public final class RetrofitClient {
 
     /** Change l'adresse de l'API ; le client sera recréé au prochain appel. */
     public static void setBaseUrl(String url) {
-        String valeur = url == null ? "" : url.trim();
+        String valeur = url == null ? "" : url.replaceAll("\\s+", ""); // supprime les espaces copiés
         if (valeur.isEmpty() || valeur.equalsIgnoreCase(MODE_DEMO)) {
             valeur = MODE_DEMO;
         } else {
