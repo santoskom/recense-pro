@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.RecensePro" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#1B6E3A</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#C8EBD2</item>
+        <item name="colorSecondary">#C8102E</item>
+        <item name="android:statusBarColor">#1B6E3A</item>
+    </style>
+</resources>

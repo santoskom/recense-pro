@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:fitsSystemWindows="true">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Localisations"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etRegion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Région (ex. Sud)"
+        android:inputType="textCapWords" />
+
+    <EditText
+        android:id="@+id/etDepartement"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Département (ex. Mvila)"
+        android:inputType="textCapWords" />
+
+    <EditText
+        android:id="@+id/etArrondissement"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Arrondissement (ex. Ebolowa 1er)"
+        android:inputType="textCapWords" />
+
+    <EditText
+        android:id="@+id/etQuartier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Quartier (ex. Nko'ovos)"
+        android:inputType="textCapWords" />
+
+    <Button
+        android:id="@+id/btnAjouter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ajouter la localisation" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Appui long sur une localisation pour la supprimer"
+        android:textSize="12sp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvLocalisations"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp" />
+</LinearLayout>
